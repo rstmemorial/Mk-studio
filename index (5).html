@@ -1,0 +1,233 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MK Studio</title>
+<meta name="claude:search" content="MK Studio is a dark, lime-accented ad library demo. Search an advertiser and watch sample ads move from a spiral vortex into Format, Hook, Offer and Stage buckets.">
+<style>
+:root{color-scheme:dark;--bg:#060608;--card:#141418;--line:#26262d;--mut:#9ca3af;--lime:#a3e635;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0}body{background:var(--bg);color:#fff;font:14px/1.45 Inter,system-ui,sans-serif}
+button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0}button:focus-visible,input:focus-visible{outline:2px solid var(--lime)}
+.hide{display:none!important}.wrap{max-width:1056px;margin:auto;padding:0 24px}
+header{border-bottom:1px solid var(--line)}header>div{display:flex;align-items:center;gap:20px;min-height:57px;flex-wrap:wrap}
+.logo{font-size:19px;font-weight:700}.pill{font-size:10px;color:var(--lime);background:#a3e63515;border:1px solid #a3e63540;border-radius:20px;padding:2px 8px;margin-left:8px;white-space:nowrap}
+nav{margin:auto;display:flex;gap:28px;color:var(--mut)}nav button,.mut{color:var(--mut)}
+.out{border:1px solid var(--lime);border-radius:8px;padding:6px 12px}
+.hero{display:grid;grid-template-columns:1.15fr 1fr;gap:24px;padding-top:80px;align-items:start}
+.eye{color:var(--lime);font-weight:600;font-size:12.5px}h1{font-size:clamp(56px,9vw,104px);letter-spacing:-.045em;line-height:1.2}
+.sub{color:var(--mut);font-size:16px;max-width:500px}#torus{width:100%;height:340px}
+.lab{display:block;margin:52px 0 8px;color:var(--mut);font-size:12.5px;font-weight:600}
+form{display:flex;gap:14px}.field{flex:1;display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 14px;color:var(--mut)}
+.field input{width:100%;background:none;border:0;padding:11px 0;color:#fff}
+.go{background:var(--lime);color:#000;border-radius:9px;padding:9px 20px;font-weight:600;white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 18px;width:100%;border-top:1px solid var(--line);text-align:left}
+.badge{font-size:11.5px;border-radius:6px;padding:2px 8px;background:#a3e6351c;color:var(--lime)}.amber{background:#f59e0b1c;color:#fbbf24}
+footer{display:flex;flex-wrap:wrap;gap:12px 30px;justify-content:center;color:var(--mut);border-top:1px solid var(--line);margin-top:70px;padding:24px 0}
+#dash header>div,main{padding-left:28px;padding-right:28px}#dash form{width:410px;max-width:100%}#dash .field input{padding:7px 0}
+.live{margin-left:auto;border:1px solid #a3e63540;background:#a3e63512;color:var(--lime);border-radius:8px;padding:5px 12px}
+.av{width:32px;height:32px;border-radius:50%;background:#374151;display:grid;place-items:center;position:relative;font-size:12px}.av:after{content:"";position:absolute;right:0;bottom:0;width:8px;height:8px;border-radius:50%;background:var(--lime)}
+main{padding-top:26px;padding-bottom:16px}.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
+.kpi{padding:16px;color:var(--mut)}.kpi b{display:block;color:#fff;font-size:24px;font-variant-numeric:tabular-nums}
+.split{display:grid;grid-template-columns:2fr 3fr;gap:22px;margin-top:28px}.panel{padding:16px;min-width:0}
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}.dot{color:var(--lime)}
+.ctl button{border:1px solid var(--line);border-radius:7px;padding:3px 10px;margin-left:4px}
+#vortex{position:relative;height:460px;overflow:hidden}#vortex canvas{position:absolute;inset:0;width:100%;height:100%}
+.float{position:absolute;left:0;top:0;width:66px}
+.ad{display:block;width:100%;background:#fff;color:#111;border-radius:5px;padding:3px;text-align:left;font-size:6.5px;line-height:1.2;overflow:hidden}
+.ad i{display:flex;align-items:end;height:27px;border-radius:3px;padding:3px;color:#fff;font-style:normal;font-weight:700;overflow:hidden;margin:2px 0}.ad u{display:block;text-decoration:none;text-align:right;font-weight:700}
+.tabs{background:#1d1d23;border-radius:9px;padding:3px}.tabs button{padding:5px 14px;border-radius:7px;color:var(--mut)}.tabs .on{background:var(--lime);color:#000;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.bucket{border:1px solid var(--line);border-radius:12px;padding:14px;min-height:210px}
+.bucket h3{font-size:14px;display:flex;justify-content:space-between;gap:6px}.n{background:var(--lime);color:#000;border-radius:5px;padding:0 7px;height:21px}
+.tag{display:inline-block;font-size:11px;color:var(--mut);background:#202027;border-radius:6px;padding:2px 8px;margin:6px 0 10px}
+.thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.slot{border:1px dashed #44444f;border-radius:5px;min-height:52px}
+dialog{margin:auto;background:var(--card);color:#fff;border:1px solid var(--line);border-radius:16px;width:min(420px,92vw);padding:18px}dialog::backdrop{background:#000b}
+dialog .ad{font-size:13px;padding:10px;margin:12px 0;border-radius:10px}dialog .ad i{height:150px;font-size:22px;padding:12px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin-top:12px}dt{color:var(--mut)}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#202027;border:1px solid var(--line);border-radius:8px;padding:8px 14px}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}.split{grid-template-columns:1fr}nav{display:none}header .signin{margin-left:auto}}
+@media(max-width:760px){.hero{grid-template-columns:1fr;padding-top:32px}.grid,.kpis{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){.grid{grid-template-columns:1fr}form{flex-wrap:wrap}}
+.ad i{position:relative}.ad i img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.msg{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:12px 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+dialog input{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;margin:4px 0 12px}dialog{max-height:90vh;overflow:auto}
+#lock{min-height:90vh;display:grid;place-items:center;padding:16px}#gate{display:block;width:min(360px,100%);padding:28px}#gate .go{width:100%}#err{color:#f87171;min-height:20px;margin:8px 0}
+.shake{animation:shake .35s}@keyframes shake{25%,75%{transform:translateX(-6px)}50%{transform:translateX(6px)}}
+@media(prefers-reduced-motion:reduce){.shake{animation:none}}
+</style></head><body>
+
+<section id="lock"><form id="gate" class="card"><b class="logo">MK Studio</b><span class="pill">Powered by MK Studio</span>
+<label class="lab" for="code" style="margin-top:20px">Team secret code</label><label class="field"><input id="code" type="password" autocomplete="off"></label>
+<p id="err" role="alert"></p><button class="go">Unlock</button></form></section>
+<div id="app" class="hide"><section id="home">
+<header><div class="wrap"><button class="logo homebtn">MK Studio<span class="pill">Powered by MK Studio</span></button>
+<button class="motion mut" style="margin-left:auto"></button><button class="out lock">Lock</button></div></header>
+<div class="wrap hero"><div>
+<p class="eye">META &amp; GOOGLE AD LIBRARY</p><h1>MK Studio.</h1>
+<p class="sub">Explore live Facebook, Instagram, and Google ads. See how each advertiser hooks attention, frames an offer, and asks for the click.</p>
+<label class="lab" for="q">ADVERTISER SEARCH</label>
+<form><label class="field">⌕<input id="q" placeholder="Search for ad scraping (e.g. Nike, Coursera, or Jaipur all cafe ads)"></label><button class="go">Search ads</button></form>
+<div class="card" style="margin-top:14px"><div class="head" style="padding:14px 18px;margin:0"><b>Recent searches</b><span><button class="mut" id="clear">Clear all</button> &nbsp; <button class="mut" id="rep">Replay live search →</button></span></div><div id="recent"></div></div>
+<div class="note"></div></div><canvas id="torus" aria-label="Rotating wireframe ring"></canvas></div>
+<footer class="wrap"><span>Powered by MK Studio</span><span>ⓕ Facebook Ad Library</span><span>▲ Google Ads Transparency</span><span>◎ Instagram Ads</span></footer>
+</section>
+
+<section id="dash" class="hide">
+<header><div><button class="logo" id="back">MK Studio<span class="pill">Powered by MK Studio</span></button>
+<form><label class="field">⌕<input id="q2" aria-label="Search" placeholder="Search for ad scraping (e.g. Nike, Coursera, or Jaipur all cafe ads)"></label><button class="go">Search ads</button></form>
+<span class="live" id="status"></span><button class="motion mut"></button><button class="out lock">Lock</button></div></header>
+<main><div class="note"></div><div class="kpis" id="kpis"></div>
+<div class="split"><div class="card panel"><div class="head"><b><span class="dot">●</span> Unsorted · <span id="left"></span></b><span class="ctl"><button id="pause"></button><button id="replay">Search again</button><button id="menu" aria-label="Search new brand">•••</button></span></div><div id="vortex"><canvas id="vc"></canvas></div></div>
+<div class="card panel"><div class="head"><div class="tabs" id="tabs"></div><span><span class="dot">●</span> <span id="count"></span></span></div><div class="grid" id="grid"></div></div></div>
+<p class="mut" style="text-align:center;margin-top:16px">Powered by MK Studio</p></main>
+</section>
+</div><dialog id="modal"></dialog><div id="toast" class="hide" role="status"></div>
+
+<script>
+const B={format:["Product announcement","Offer promo","Lifestyle aspiration","Problem solution","Educational how-to","Social proof"],
+hook:["Bold claim","Question hook","Shock / stat","Pain point","Curiosity gap","Relatable story"],
+offer:["Discount / % off","Free trial","Bundle deal","Limited time","Bonus gift","No promo"],
+stage:["Top of funnel","Awareness","Consideration","Retargeting","Conversion","Retention"]};
+const MODEL="gemini-3.8-flash", LIMIT=30, BATCH=5;
+const $=id=>document.getElementById(id), cap=k=>k[0].toUpperCase()+k.slice(1);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const safe=u=>/^https:\/\//i.test(u||"")?u:"";
+const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||"";localStorage.setItem(k,v)}catch(e){}return""};
+const session=v=>{try{if(v===undefined)return sessionStorage.getItem("mk_code")||"";v?sessionStorage.setItem("mk_code",v):sessionStorage.removeItem("mk_code")}catch(e){}return""};
+let code=session();
+async function call(payload,signal){
+  let res;
+  try{res=await fetch("/api/run",{method:"POST",signal,headers:{"Content-Type":"application/json"},body:JSON.stringify({code,...payload})});}
+  catch(e){if(e.name==="AbortError")throw e;throw Error("Could not reach the server. Check your internet.");}
+  const d=await res.json().catch(()=>null);
+  if(res.ok&&d)return d;
+  if(res.status===401)lock();
+  if(res.status===404)throw Error("Server file not found. Check that netlify/functions/run.mjs is in your repository.");
+  const hint={402:"Not enough Apify credit.",408:"The scrape took too long.",429:"Rate limit reached. Wait, then resume.",504:"The server timed out."}[res.status]||"";
+  throw Error(`${hint} ${d?.error?.message||"Request failed ("+res.status+")."}`.trim());
+}
+
+async function fetchAdsFromApify(query,signal){
+  const {runId}=await call({action:"fetch",q:query},signal);
+  let items;
+  for(let n=0;n<60&&!Array.isArray(items);n++){
+    items=await call({action:"poll",runId},signal);
+    if(!Array.isArray(items))await new Promise(r=>setTimeout(r,3000));
+    if(signal.aborted)throw new DOMException("Stopped","AbortError");}
+  if(!Array.isArray(items))throw Error("Apify is still running. Check the run in Apify Console.");
+  return items.filter(x=>x.snapshot).slice(0,LIMIT).map(x=>{
+    const n=x.snapshot,c=n.cards?.[0]||{},im=n.images?.[0]||{},v=n.videos?.[0]||{},id=x.adArchiveID||x.adArchiveId||x.ad_archive_id;
+    const start=x.startDateFormatted||(x.startDate?x.startDate*1000:null);
+    return{brand:x.pageName||n.pageName||n.page_name||"Unknown page",head:n.title||c.title||"",body:n.body?.text||c.body||"",cta:n.ctaText||n.cta_text||c.ctaText||"",
+      img:safe(im.resizedImageUrl||im.originalImageUrl||im.resized_image_url||c.resizedImageUrl||c.originalImageUrl||v.videoPreviewImageUrl||v.video_preview_image_url),
+      platform:[].concat(x.publisherPlatform||x.publisher_platform||[]).join(", ")||"Not listed",
+      start:start?new Date(start):null,url:id?"https://www.facebook.com/ads/library/?id="+encodeURIComponent(id):safe(n.linkUrl)};});
+}
+async function classifyAdWithAI(list,signal){
+  const d=await call({action:"classify",items:list.map(a=>({headline:a.head,body:a.body.slice(0,800),cta:a.cta}))},signal),items=list;
+  const u=d.usageMetadata||{};tokIn+=u.promptTokenCount||0;tokOut+=(u.candidatesTokenCount||0)+(u.thoughtsTokenCount||0);
+  let out;try{out=JSON.parse(d.candidates[0].content.parts.map(p=>p.text||"").join(""))}catch(e){throw Error("Gemini returned an unreadable answer. Resume to retry.")}
+  if(out.length!==items.length||!out.every(t=>Object.keys(B).every(k=>B[k].includes(t[k]))))throw Error("Gemini returned incomplete tags. Resume to retry.");
+  return out;
+}
+
+let brand="",ads=[],done=[],floats=[],tab="format",state="idle",sample=false,run=0,ctl,t0=0,t1=0,aiMs=0,tokIn=0,tokOut=0;
+let calm=store("mk_calm")?store("mk_calm")==="1":matchMedia("(prefers-reduced-motion: reduce)").matches;
+const thumb=a=>`<button class="ad" data-i="${ads.indexOf(a)}"><b>● ${esc(a.brand)}</b><i style="background:#374151">${esc(a.head||a.body.slice(0,40))}${a.img?`<img src="${esc(a.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}</i><u>${esc(a.cta)}</u></button>`;
+function note(html){document.querySelectorAll(".note").forEach(n=>n.innerHTML=html?`<div class="msg" role="status">${html}</div>`:"");}
+
+
+let recent=[];try{recent=JSON.parse(store("mk_recent"))||[]}catch(e){}
+function drawRecent(){$("recent").innerHTML=recent.map(([n,c,d])=>`<button class="row" data-b="${esc(n)}"><span>${esc(n)}</span><span class="badge ${d?"":"amber"}">${+c} ads · ${d?"Completed":"Incomplete"}</span></button>`).join("")||'<p class="row mut">No searches yet.</p>';}
+function remember(){recent=[[brand,ads.length,done.length===ads.length],...recent.filter(r=>r[0]!==brand)].slice(0,5);store("mk_recent",JSON.stringify(recent));drawRecent();}
+function show(dash){$("home").classList.toggle("hide",dash);$("dash").classList.toggle("hide",!dash);scrollTo(0,0);size();}
+function reset(name){run++;ctl?.abort();ctl=new AbortController();brand=name;ads=[];done=[];sample=false;aiMs=tokIn=tokOut=t1=0;t0=performance.now();$("q2").value=name;refill();}
+function fail(e){if(e.name==="AbortError")return;state="error";t1=performance.now();note(`${esc(e.message)}`);render();}
+
+async function search(name){
+  name=name.trim().slice(0,300);if(!name)return toast("Enter a brand name first");
+  reset(name);const me=run;state="fetching";show(true);note("Fetching active ads from Apify. This can take a few minutes.");render();
+  try{const list=await fetchAdsFromApify(name,ctl.signal);if(me!==run)return;ads=list;
+    if(!ads.length){state="done";t1=performance.now();note("No active ads found. Try the brand's Facebook Page URL or ID.");return render();}
+    refill();remember();classify();
+  }catch(e){if(me===run)fail(e)}
+}
+async function classify(){
+  const me=run;state="running";note("");render();
+  try{while(me===run&&state==="running"&&done.length<ads.length){
+      const batch=ads.slice(done.length,done.length+BATCH),s=performance.now(),tags=await classifyAdWithAI(batch,ctl.signal);
+      if(me!==run)return;aiMs+=performance.now()-s;
+      batch.forEach((a,i)=>done.push({...tags[i],src:a}));refill();render();remember();
+      if(done.length<ads.length)await new Promise(r=>setTimeout(r,4000));
+      if(ctl.signal.aborted)return;}
+    if(me===run&&done.length===ads.length){state="done";t1=performance.now();render();}
+  }catch(e){if(me===run)fail(e)}
+}
+function refill(){floats.forEach(f=>f.el.remove());floats=ads.slice(done.length,done.length+10).map((a,i)=>{const el=document.createElement("div");el.className="float";el.innerHTML=thumb(a);$("vortex").append(el);return{el,a:i*.63,r:.45+(i%5)*.13};});place(0);}
+function render(){
+  $("left").textContent=ads.length-done.length;$("count").textContent=done.length+" / "+ads.length;
+  $("status").textContent="● "+(sample?"Sample":{idle:"Ready",fetching:"Fetching ads",running:"Analyzing ads",paused:"Paused",error:"Stopped",done:"Completed"}[state]);
+  $("pause").textContent=state==="running"?"Pause":state==="fetching"?"Stop":"Resume";$("pause").disabled=state==="done"||(!ads.length&&state!=="fetching");
+  $("replay").disabled=sample;
+  $("tabs").innerHTML=Object.keys(B).map(k=>`<button data-t="${k}" class="${k===tab?"on":""}">${cap(k)}</button>`).join("");
+  $("grid").innerHTML=B[tab].map(n=>{const m=done.filter(d=>d[tab]===n);return`<div class="bucket"><h3>${n}<span class="n">${m.length}</span></h3><span class="tag">${n}</span><div class="thumbs">${m.map(d=>thumb(d.src)).join("")}<div class="slot"></div></div></div>`}).join("");
+  kpis();
+}
+const NAMES=["Ads read","Ad Judgments","Advertisers","Judgments / sec","Elapsed","Analysis cost"];
+$("kpis").innerHTML=NAMES.map(k=>`<div class="card kpi">${k}<b>–</b></div>`).join("");
+const cells=[...document.querySelectorAll(".kpi b")];
+function kpis(){ /* updates only these six text nodes */
+  const j=done.length*4,sec=Math.floor(((t1||performance.now())-t0)/1000),late=new Date()>=new Date("2027-01-01");
+  const usd=(tokIn*(late?1.5:.75)+tokOut*(late?7.5:3.75))/1e6;
+  const v=sample?["–","–","–","–","–","–"]:[ads.length,j,new Set(ads.map(a=>a.brand)).size,aiMs?(j/(aiMs/1000)).toFixed(1):0,String(sec/60|0).padStart(2,"0")+":"+String(sec%60).padStart(2,"0"),"$"+usd.toFixed(4)];
+  v.forEach((x,i)=>{if(cells[i].textContent!==String(x))cells[i].textContent=x});
+  cells[5].title="Gemini paid-tier estimate; $0 on the free tier. Excludes Apify credit.";
+}
+setInterval(()=>{if(state==="running"||state==="fetching")kpis()},500);
+
+function detail(a){const t=done.find(d=>d.src===a);$("modal").innerHTML=`<div class="head"><span class="badge">${esc(a.platform)}</span><button class="x" aria-label="Close">✕</button></div>${thumb(a)}<h3>${esc(a.head)}</h3><p class="mut" style="white-space:pre-wrap">${esc(a.body)}</p><p style="margin:10px 0">CTA: <b>${esc(a.cta||"None listed")}</b></p><p>${a.start&&!isNaN(a.start)?Math.max(0,Math.floor((Date.now()-a.start)/864e5))+" days active":"Start date not listed"}</p>${a.url?`<p><a style="color:var(--lime)" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">View live ad</a></p>`:""}<dl>${Object.keys(B).map(k=>`<dt>${cap(k)}</dt><dd>${t?t[k]:"Not classified yet"}</dd>`).join("")}</dl>`;$("modal").showModal();}
+let tt;function toast(m){$("toast").textContent=m;$("toast").classList.remove("hide");clearTimeout(tt);tt=setTimeout(()=>$("toast").classList.add("hide"),2500);}
+function readKeys(){keys={a:$("ka").value.trim(),g:$("kg").value.trim()};}
+function lock(){code="";session("");run++;ctl?.abort();state="idle";ads=[];done=[];$("modal").close();$("app").classList.add("hide");$("lock").classList.remove("hide");$("code").value="";}
+function unlock(){$("lock").classList.add("hide");$("app").classList.remove("hide");drawRecent();show(false);}
+async function enter(){
+  const i=$("code");code=i.value;$("err").textContent="";
+  try{await call({action:"auth"});session(code);unlock();}
+  catch(e){$("err").textContent=e.message;i.parentElement.classList.remove("shake");void i.offsetWidth;i.parentElement.classList.add("shake");}
+}
+document.addEventListener("submit",e=>{e.preventDefault();if(e.target.id==="gate")return enter();search(e.target.querySelector("input").value)});
+document.addEventListener("click",e=>{if(e.target.tagName==="DIALOG")return e.target.close();const b=e.target.closest("button");if(!b||b.closest("form"))return;const h=c=>b.classList.contains(c);
+  if(h("x"))b.closest("dialog").close();
+  else if(h("motion")){calm=!calm;store("mk_calm",calm?"1":"0");motion();}
+  else if(h("lock"))lock();
+  else if(h("homebtn"))show(false);
+  else if(b.dataset.i){if(!b.closest("dialog"))detail(ads[b.dataset.i]);}
+  else if(b.dataset.b)search(b.dataset.b);
+  else if(b.dataset.t){tab=b.dataset.t;render();}
+  else if(b.id==="back")show(false);
+  else if(b.id==="pause"){
+    if(state==="running"){state="paused";t1=performance.now();run++;ctl.abort();render();}
+    else if(state==="fetching"){run++;ctl.abort();state="idle";t1=performance.now();note("Search stopped. A run already started on Apify may still use credit.");render();}
+    else if(ads.length){t0+=performance.now()-t1;t1=0;ctl=new AbortController();classify();}
+    else search(brand);}
+  else if(b.id==="replay")search(brand);
+  else if(b.id==="rep")recent[0]?search(recent[0][0]):toast("No searches yet");
+  else if(b.id==="clear"){recent=[];store("mk_recent","[]");drawRecent();}
+  else if(b.id==="menu"){$("q2").value="";$("q2").focus();toast("Type a new brand, then Search ads");}
+});
+
+const cv={};
+function size(){["torus","vc"].forEach(id=>{const c=$(id),w=c.clientWidth,h=c.clientHeight,d=Math.min(devicePixelRatio||1,1.5);if(!w)return;c.width=w*d;c.height=h*d;const x=c.getContext("2d");x.setTransform(d,0,0,d,0,0);cv[id]={x,w,h};});draw(performance.now());place(0);}
+function path(x,n,fn){x.beginPath();for(let i=0;i<=n;i++){const p=fn(i/n*6.2832);i?x.lineTo(...p):x.moveTo(...p)}x.stroke();}
+function draw(ms){
+  const id=$("home").classList.contains("hide")?"vc":"torus",c=cv[id];if(!c)return;const{x,w,h}=c,t=calm?0:ms/1000;x.clearRect(0,0,w,h);x.strokeStyle="#a3e635";x.lineWidth=.8;
+  if(id==="torus"){const s=Math.min(w,h)/3.1,P=(u,v)=>{const r=1+.45*Math.cos(v),a=u+t*.35,X=r*Math.cos(a),Y=r*Math.sin(a),y=Y*.6-.36*Math.sin(v);return[w/2+(X*.95+y*.2)*s,h/2+(y*.95-X*.2)*s]};
+    for(let i=0;i<14;i++)path(x,10,v=>P(i/14*6.2832,v));for(let j=0;j<5;j++)path(x,32,u=>P(u,j/5*6.2832));}
+  else{const R=Math.min(w/2,h/1.6)-20;x.globalAlpha=.5;const P=(q,g)=>[w/2+Math.cos(g)*R*q,h/2+Math.sin(g)*R*q*.55+(1-q)**2*70];
+    for(let k=1;k<=6;k++)path(x,32,a=>P(k/6,a));for(let k=0;k<11;k++)path(x,12,a=>{const q=a/6.2832;return P(q,k/11*6.2832+q*2.5-t*.3)});x.globalAlpha=1;}
+}
+function place(dt){const c=cv.vc;if(!c)return;const{w,h}=c,R=Math.min(w/2,h/1.6)-20;
+  floats.forEach(f=>{f.a+=dt*.15/f.r;f.r-=dt*.03;if(f.r<.25)f.r=1;f.el.style.transform=`translate(${w/2+Math.cos(f.a)*R*f.r*.9-33}px,${h/2+Math.sin(f.a)*R*f.r*.55+(1-f.r)**2*70-30}px) scale(${.45+f.r*.7})`;});}
+let raf=0,last=0;
+function frame(ms){const dt=Math.min(.05,(ms-last)/1000);last=ms;draw(ms);if(state==="running"&&!$("dash").classList.contains("hide"))place(dt);raf=requestAnimationFrame(frame);}
+function motion(){document.querySelectorAll(".motion").forEach(b=>{b.textContent=calm?"Motion off":"Reduce Motion";b.setAttribute("aria-pressed",calm)});cancelAnimationFrame(raf);if(calm)draw(0);else raf=requestAnimationFrame(frame);}
+addEventListener("resize",size);motion();if(code)unlock();
+</script></body></html>
