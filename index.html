@@ -53,6 +53,9 @@ dialog input{width:100%;background:var(--bg);border:1px solid var(--line);border
 .shake{animation:shake .35s}@keyframes shake{25%,75%{transform:translateX(-6px)}50%{transform:translateX(6px)}}
 @media(prefers-reduced-motion:reduce){.shake{animation:none}}
 .sum{display:grid;grid-template-columns:3fr 2fr;gap:14px;margin-top:20px}.sum h3{font-size:14px;padding:12px 18px}.sum .card{min-width:0}@media(max-width:900px){.sum{grid-template-columns:1fr}}
+#strategy{width:100%;max-width:100%;height:100%;max-height:100%;margin:0;border:0;border-radius:0;padding:0;background:var(--bg)}
+.st{max-width:900px;margin:auto;padding:0 18px 40px;min-height:100%}.st-top{position:sticky;top:0;background:var(--bg);padding:calc(12px + env(safe-area-inset-top,0px)) 0 12px;border-bottom:1px solid var(--line)}
+.st-h{font-size:30px;letter-spacing:-.02em;margin-top:18px}.st h2{font-size:18px;color:var(--lime);margin:24px 0 10px}.st .card{padding:14px;margin-bottom:10px}.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:8px}@media(max-width:600px){.cols{grid-template-columns:1fr}}
 </style></head><body>
 
 <section id="lock"><form id="gate" class="card"><b class="logo">MK Studio</b><span class="pill">Powered by MK Studio</span>
@@ -74,13 +77,13 @@ dialog input{width:100%;background:var(--bg);border:1px solid var(--line);border
 <section id="dash" class="hide">
 <header><div><button class="logo" id="back">MK Studio<span class="pill">Powered by MK Studio</span></button>
 <form><label class="field">⌕<input id="q2" aria-label="Search" placeholder="Search for ad scraping (e.g. Nike, Coursera, or Jaipur all cafe ads)"></label><button class="go">Search ads</button></form>
-<span class="live" id="status"></span><button class="motion mut"></button><button class="out lock">Lock</button></div></header>
+<span class="live" id="status"></span><button class="go viewst hide">View Strategy</button><button class="motion mut"></button><button class="out lock">Lock</button></div></header>
 <main><div class="note"></div><div class="kpis" id="kpis"></div>
 <div id="summary"></div><div class="split"><div class="card panel"><div class="head"><b><span class="dot">●</span> Unsorted · <span id="left"></span></b><span class="ctl"><button id="pause"></button><button id="replay">Search again</button><button id="menu" aria-label="Search new brand">•••</button></span></div><div id="vortex"><canvas id="vc"></canvas></div></div>
 <div class="card panel"><div class="head"><div class="tabs" id="tabs"></div><span><span class="dot">●</span> <span id="count"></span></span></div><div class="grid" id="grid"></div></div></div>
 <p class="mut" style="text-align:center;margin-top:16px">Powered by MK Studio</p></main>
 </section>
-</div><dialog id="modal"></dialog><div id="toast" class="hide" role="status"></div>
+</div><dialog id="strategy" aria-label="Winning Ad Strategy"></dialog><dialog id="modal"></dialog><div id="toast" class="hide" role="status"></div>
 
 <script>
 const B={
@@ -142,7 +145,7 @@ let recent=[];try{recent=JSON.parse(store("mk_recent"))||[]}catch(e){}
 function drawRecent(){$("recent").innerHTML=recent.map(([n,c,d])=>`<button class="row" data-b="${esc(n)}"><span>${esc(n)}</span><span class="badge ${d?"":"amber"}">${+c} ads · ${d?"Completed":"Incomplete"}</span></button>`).join("")||'<p class="row mut">No searches yet.</p>';}
 function remember(){recent=[[brand,ads.length,done.length===ads.length],...recent.filter(r=>r[0]!==brand)].slice(0,5);store("mk_recent",JSON.stringify(recent));drawRecent();}
 function show(dash){$("home").classList.toggle("hide",dash);$("dash").classList.toggle("hide",!dash);scrollTo(0,0);size();}
-function reset(name){run++;ctl?.abort();ctl=new AbortController();brand=name;ads=[];done=[];sample=false;aiMs=tokIn=tokOut=t1=0;t0=performance.now();$("q2").value=name;refill();}
+function reset(name){run++;ctl?.abort();ctl=new AbortController();brand=name;ads=[];done=[];plan=null;sample=false;aiMs=tokIn=tokOut=t1=0;t0=performance.now();$("q2").value=name;refill();}
 function fail(e){if(e.name==="AbortError")return;state="error";t1=performance.now();note(`${esc(e.message)}`);render();}
 
 async function search(name){
@@ -158,7 +161,7 @@ const pending=()=>ads.filter(a=>!a.ai&&!a.err), failed=()=>ads.filter(a=>a.err);
 function days(a){return a.start&&!isNaN(a.start)?Math.max(0,Math.floor((Date.now()-a.start)/864e5)):null}
 function longevity(a){const d=days(a);return d===null?"No start date":d+"d, "+(d>=60?"likely evergreen":d>=21?"proving":"new test")}
 function sync(){done=ads.filter(a=>a.ai).map(a=>({...a.ai,src:a}));}
-function persist(){store("mk_last",JSON.stringify({brand,ads}));}
+function persist(){store("mk_last",JSON.stringify({brand,ads,plan}));}
 function update(){sync();persist();refill();render();remember();}
 async function judge(batch,signal,me){
   for(let n=0;me===run&&!signal.aborted;n++){
@@ -177,12 +180,41 @@ async function judge(batch,signal,me){
 async function classify(){
   const me=run,signal=ctl.signal;state="running";note("");render();
   try{while(me===run&&pending().length){await judge(pending().slice(0,BATCH),signal,me);if(pending().length)await sleep(4000);}
-    if(me===run){state="done";t1=performance.now();render();}
+    if(me===run){state="done";t1=performance.now();render();if(done.length&&!$("dash").classList.contains("hide"))openStrategy();}
   }catch(e){if(me===run){update();fail(e)}}
+}
+let plan=null,planBusy=false;
+const top3=k=>{const c={};done.forEach(d=>c[d[k]]=(c[d[k]]||0)+1);return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,3)};
+function brief(){
+  const rank=[...done].sort((a,b)=>(days(b.src)??-1)-(days(a.src)??-1)).slice(0,12);
+  return{query:brand,judged:done.length,patterns:Object.fromEntries(Object.keys(B).map(k=>[L[k],top3(k)])),
+    top_ads:rank.map(d=>({advertiser:d.src.brand,active_days:days(d.src),hook:String(d.hook||"").slice(0,200),hook_type:d.hook_type,format:d.format,offer:String(d.offer||"").slice(0,120),stage:d.stage,cta:d.src.cta,hashtags:(d.src.body.match(/#[\p{L}\p{N}_]+/gu)||[]).slice(0,5)}))};
+}
+function drawStrategy(err){
+  const p=plan,n=failed().length;
+  $("strategy").innerHTML=`<div class="st"><div class="st-top"><button class="go back">← Back to Ads</button></div>
+  <h1 class="st-h">Winning Ad Strategy</h1><p class="mut">"${esc(brand)}" ke ${done.length} analyzed ads par based${n?` (${n} ads fail hue, woh isme nahi hain)`:""}. Active days sirf ek signal hai, result ki guarantee nahi.</p>
+  <h2>Top Winning Patterns</h2><div class="cols">${["hook_type","format","offer_type"].map(k=>`<div class="card"><b>${L[k]}</b>${top3(k).map(([v,c])=>`<p>${esc(v)} <span class="badge">${c}/${done.length}</span></p>`).join("")}</div>`).join("")}</div>
+  ${p?`<p>${esc(p.summary)}</p><h2>Aapka Ad Kaise Chale (Action Plan)</h2>${p.plan.slice(0,4).map((s,i)=>`<div class="card"><b>${i+1}. ${esc(s.title)}</b><p class="mut">${esc(s.detail)}</p></div>`).join("")}
+  <h2>Ready-to-Use Ad Copy Idea</h2><div class="card" id="copytext"><p><b>Hook:</b> ${esc(p.hook)}</p><p style="white-space:pre-wrap"><b>Caption:</b> ${esc(p.caption)}</p><p><b>CTA:</b> ${esc(p.cta)}</p><p style="color:var(--lime)">${p.keywords.map(esc).join(" · ")}</p></div><button class="out copy">Copy ad</button> <button class="out again">Naya idea banao</button>`
+  :err?`<div class="msg">${esc(err)} <button class="out again">Dobara try karo</button></div>`:'<div class="msg" role="status">Strategy ban rahi hai…</div>'}</div>`;
+}
+async function openStrategy(force){
+  const box=$("strategy");if(!box.open)box.showModal();
+  if(force)plan=null;
+  if(planBusy||(plan&&plan.n===done.length))return drawStrategy();
+  const me=run;planBusy=true;plan=null;drawStrategy();
+  try{const d=await call({action:"strategy",brief:brief()});
+    const u=d.usageMetadata||{};tokIn+=u.promptTokenCount||0;tokOut+=(u.candidatesTokenCount||0)+(u.thoughtsTokenCount||0);
+    let o;try{o=JSON.parse(d.candidates[0].content.parts.map(p=>p.text||"").join(""))}catch(e){}
+    if(!o||!Array.isArray(o.plan)||!Array.isArray(o.keywords))throw Error("Gemini ka jawab padha nahi gaya.");
+    if(me===run){plan={...o,n:done.length};persist();kpis();drawStrategy();}
+  }catch(e){if(me===run)drawStrategy(e.message)}
+  finally{planBusy=false}
 }
 function restore(){
   let s;try{s=JSON.parse(store("mk_last"))}catch(e){}if(!s)return;
-  reset(s.brand);ads=s.ads.map(a=>({...a,start:a.start&&new Date(a.start)}));sync();state=pending().length?"paused":"done";t1=t0;show(true);note("");refill();render();
+  reset(s.brand);plan=s.plan||null;ads=s.ads.map(a=>({...a,start:a.start&&new Date(a.start)}));sync();state=pending().length?"paused":"done";t1=t0;show(true);note("");refill();render();
 }
 function summary(){
   if(!ads.length){$("summary").innerHTML="";return}
@@ -200,6 +232,7 @@ function render(){
   $("replay").disabled=sample;
   $("tabs").innerHTML=Object.keys(B).map(k=>`<button data-t="${k}" class="${k===tab?"on":""}">${L[k]}</button>`).join("");
   $("grid").innerHTML=B[tab].map(n=>{const m=done.filter(d=>d[tab]===n);return`<div class="bucket"><h3>${n}<span class="n">${m.length}</span></h3><span class="tag">${n}</span><div class="thumbs">${m.map(d=>thumb(d.src)).join("")}<div class="slot"></div></div></div>`}).join("");
+  document.querySelector(".viewst").classList.toggle("hide",!done.length||state==="running"||state==="fetching");
   kpis();summary();
 }
 const NAMES=["Ads read","Ad Judgments","Advertisers","Judgments / sec","Elapsed","Analysis cost"];
@@ -218,7 +251,7 @@ function detail(a){const t=a.ai,row=(k,v)=>`<dt>${k}</dt><dd>${esc(v||"Not class
   $("modal").innerHTML=`<div class="head"><span class="badge">${esc(a.platform)}</span><button class="x" aria-label="Close">✕</button></div>${thumb(a)}<h3>${esc(a.brand)}</h3><p class="mut" style="white-space:pre-wrap">${esc(a.body)}</p><p style="margin:10px 0">CTA: <b>${esc(a.cta||"None listed")}</b> · ${longevity(a)}</p>${a.url?`<a style="color:var(--lime)" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">View live ad</a>`:""}${a.err?`<p style="color:#f87171">Judgment failed: ${esc(a.err)}</p>${state==="running"?"":'<button class="out retry">Retry failed judgments</button>'}`:""}<dl>${row("Hook",t?.hook)}${row("Hook type",t?.hook_type)}${row("Why it may run",t?.why_it_works)}${row("Format",t?.format)}${row("Offer",t?.offer)}${row("Stage",t?.stage)}</dl>`;$("modal").showModal();}
 let tt;function toast(m){$("toast").textContent=m;$("toast").classList.remove("hide");clearTimeout(tt);tt=setTimeout(()=>$("toast").classList.add("hide"),2500);}
 function readKeys(){keys={a:$("ka").value.trim(),g:$("kg").value.trim()};}
-function lock(){code="";session("");run++;ctl?.abort();state="idle";ads=[];done=[];$("modal").close();$("app").classList.add("hide");$("lock").classList.remove("hide");$("code").value="";}
+function lock(){code="";session("");run++;ctl?.abort();state="idle";ads=[];done=[];$("modal").close();$("strategy").close();$("app").classList.add("hide");$("lock").classList.remove("hide");$("code").value="";}
 function unlock(){$("lock").classList.add("hide");$("app").classList.remove("hide");drawRecent();show(false);note(store("mk_last")?'<button class="out restore">Open last results</button>':"");}
 async function enter(){
   const i=$("code");code=i.value;$("err").textContent="";
@@ -231,6 +264,10 @@ document.addEventListener("click",e=>{if(e.target.tagName==="DIALOG")return e.ta
   else if(h("motion")){calm=!calm;store("mk_calm",calm?"1":"0");motion();}
   else if(h("lock"))lock();
   else if(h("restore"))restore();
+  else if(h("viewst"))openStrategy();
+  else if(h("again")){if(!planBusy)openStrategy(true);}
+  else if(h("back"))$("strategy").close();
+  else if(h("copy"))navigator.clipboard.writeText($("copytext").innerText).then(()=>toast("Copied"),()=>toast("Copy nahi hua"));
   else if(h("retry")){$("modal").close();$("pause").click();}
   else if(h("homebtn"))show(false);
   else if(b.dataset.i){if(!b.closest("dialog"))detail(ads[b.dataset.i]);}
