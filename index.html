@@ -1,6 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MK Studio</title>
+<link rel="manifest" href="/manifest.json"><link rel="icon" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><meta name="theme-color" content="#060608">
 <meta name="claude:search" content="MK Studio is a dark, lime-accented ad library demo. Search an advertiser and watch sample ads move from a spiral vortex into Format, Hook, Offer and Stage buckets.">
 <style>
 :root{color-scheme:dark;--bg:#060608;--card:#141418;--line:#26262d;--mut:#9ca3af;--lime:#a3e635;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -56,6 +57,8 @@ dialog input{width:100%;background:var(--bg);border:1px solid var(--line);border
 #strategy{width:100%;max-width:100%;height:100%;max-height:100%;margin:0;border:0;border-radius:0;padding:0;background:var(--bg)}
 .st{max-width:900px;margin:auto;padding:0 18px 40px;min-height:100%}.st-top{position:sticky;top:0;background:var(--bg);padding:calc(12px + env(safe-area-inset-top,0px)) 0 12px;border-bottom:1px solid var(--line)}
 .st-h{font-size:30px;letter-spacing:-.02em;margin-top:18px}.st h2{font-size:18px;color:var(--lime);margin:24px 0 10px}.st .card{padding:14px;margin-bottom:10px}.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:8px}@media(max-width:600px){.cols{grid-template-columns:1fr}}
+.logo::before{content:"";display:inline-block;width:32px;height:32px;margin-right:8px;vertical-align:-9px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20512%20512%27%3E%3Crect%20width%3D%27512%27%20height%3D%27512%27%20rx%3D%27112%27%20fill%3D%27%23a3e635%27/%3E%3Cpath%20fill%3D%27%23060608%27%20d%3D%27M128%20384%20128%20128%20192%20128%20256%20232%20320%20128%20384%20128%20384%20384%20328%20384%20328%20224%20256%20336%20184%20224%20184%20384Z%27/%3E%3C/svg%3E") center/contain}
+select{background:var(--card);color:#fff;border:1px solid var(--line);border-radius:9px;padding:6px}#dash form{width:520px}.all{grid-column:1/-1}.all .thumbs{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}
 </style></head><body>
 
 <section id="lock"><form id="gate" class="card"><b class="logo">MK Studio</b><span class="pill">Powered by MK Studio</span>
@@ -68,7 +71,7 @@ dialog input{width:100%;background:var(--bg);border:1px solid var(--line);border
 <p class="eye">META &amp; GOOGLE AD LIBRARY</p><h1>MK Studio.</h1>
 <p class="sub">Explore live Facebook, Instagram, and Google ads. See how each advertiser hooks attention, frames an offer, and asks for the click.</p>
 <label class="lab" for="q">ADVERTISER SEARCH</label>
-<form><label class="field">⌕<input id="q" placeholder="Search for ad scraping (e.g. Nike, Coursera, or Jaipur all cafe ads)"></label><button class="go">Search ads</button></form>
+<form><label class="field">⌕<input id="q" placeholder="Search for ad scraping (e.g. Nike, Coursera, or Jaipur all cafe ads)"></label><select class="max" aria-label="Kitne ads"><option value="50">50 ads</option><option value="100">100 ads</option><option value="200">200 ads</option></select><button class="go">Search ads</button></form>
 <div class="card" style="margin-top:14px"><div class="head" style="padding:14px 18px;margin:0"><b>Recent searches</b><span><button class="mut" id="clear">Clear all</button> &nbsp; <button class="mut" id="rep">Replay live search →</button></span></div><div id="recent"></div></div>
 <div class="note"></div></div><canvas id="torus" aria-label="Rotating wireframe ring"></canvas></div>
 <footer class="wrap"><span>Powered by MK Studio</span><span>ⓕ Facebook Ad Library</span><span>▲ Google Ads Transparency</span><span>◎ Instagram Ads</span></footer>
@@ -76,7 +79,7 @@ dialog input{width:100%;background:var(--bg);border:1px solid var(--line);border
 
 <section id="dash" class="hide">
 <header><div><button class="logo" id="back">MK Studio<span class="pill">Powered by MK Studio</span></button>
-<form><label class="field">⌕<input id="q2" aria-label="Search" placeholder="Search for ad scraping (e.g. Nike, Coursera, or Jaipur all cafe ads)"></label><button class="go">Search ads</button></form>
+<form><label class="field">⌕<input id="q2" aria-label="Search" placeholder="Search for ad scraping (e.g. Nike, Coursera, or Jaipur all cafe ads)"></label><select class="max" aria-label="Kitne ads"><option value="50">50 ads</option><option value="100">100 ads</option><option value="200">200 ads</option></select><button class="go">Search ads</button></form>
 <span class="live" id="status"></span><button class="go viewst hide">View Strategy</button><button class="motion mut"></button><button class="out lock">Lock</button></div></header>
 <main><div class="note"></div><div class="kpis" id="kpis"></div>
 <div id="summary"></div><div class="split"><div class="card panel"><div class="head"><b><span class="dot">●</span> Unsorted · <span id="left"></span></b><span class="ctl"><button id="pause"></button><button id="replay">Search again</button><button id="menu" aria-label="Search new brand">•••</button></span></div><div id="vortex"><canvas id="vc"></canvas></div></div>
@@ -93,7 +96,7 @@ offer_type: ["Discount","Combo","Freebie","Grand opening","Dine-in / Delivery","
 stage: ["Awareness","Consideration","Conversion","Retention"]
 };
 const L={format:"Format",hook_type:"Hook",offer_type:"Offer",stage:"Stage"};
-const MODEL="gemini-3.8-flash", LIMIT=30, BATCH=5;
+const MODEL="gemini-3.8-flash", LIMIT=200, BATCH=5;
 const $=id=>document.getElementById(id), cap=k=>k[0].toUpperCase()+k.slice(1);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const safe=u=>/^https:\/\//i.test(u||"")?u:"";
@@ -113,9 +116,9 @@ async function call(payload,signal){
 }
 
 async function fetchAdsFromApify(query,signal){
-  const {runId}=await call({action:"fetch",q:query},signal);
+  const {runId}=await call({action:"fetch",q:query,limit:+store("mk_max")||100},signal);
   let items;
-  for(let n=0;n<60&&!Array.isArray(items);n++){
+  for(let n=0;n<150&&!Array.isArray(items);n++){
     items=await call({action:"poll",runId},signal);
     if(!Array.isArray(items))await new Promise(r=>setTimeout(r,3000));
     if(signal.aborted)throw new DOMException("Stopped","AbortError");}
@@ -129,21 +132,21 @@ async function fetchAdsFromApify(query,signal){
       start:start?new Date(start):null,url:id?"https://www.facebook.com/ads/library/?id="+encodeURIComponent(id):safe(n.linkUrl)};});
 }
 async function classifyAdWithAI(list,signal){
-  const d=await call({action:"classify",items:list.map((a,id)=>({id,advertiser:a.brand,headline:a.head,copy:a.body.slice(0,1200),hashtags:a.body.match(/#[\p{L}\p{N}_]+/gu)||[],cta:a.cta,media:a.media,active_days:days(a),image:a.img}))},signal);
+  const d=await call({action:"classify",q:brand,items:list.map((a,id)=>({id,advertiser:a.brand,headline:a.head,copy:a.body.slice(0,1200),hashtags:a.body.match(/#[\p{L}\p{N}_]+/gu)||[],cta:a.cta,media:a.media,active_days:days(a),image:a.img}))},signal);
   const u=d.usageMetadata||{};tokIn+=u.promptTokenCount||0;tokOut+=(u.candidatesTokenCount||0)+(u.thoughtsTokenCount||0);
   let out;try{out=JSON.parse(d.candidates[0].content.parts.map(p=>p.text||"").join(""));if(!Array.isArray(out))throw 0}catch(e){throw Object.assign(Error("Gemini returned an unreadable answer."),{status:502})}
   return list.map((a,id)=>{const t=out.find(o=>o?.id===id);return t&&Object.keys(B).every(k=>B[k].includes(t[k]))?t:null});
 }
 
-let brand="",ads=[],done=[],floats=[],tab="format",state="idle",sample=false,run=0,ctl,t0=0,t1=0,aiMs=0,tokIn=0,tokOut=0;
+let brand="",ads=[],done=[],floats=[],tab="all",state="idle",sample=false,run=0,ctl,t0=0,t1=0,aiMs=0,tokIn=0,tokOut=0;
 let calm=store("mk_calm")?store("mk_calm")==="1":matchMedia("(prefers-reduced-motion: reduce)").matches;
-const thumb=a=>`<button class="ad" data-i="${ads.indexOf(a)}"><b>● ${esc(a.brand)}</b><i style="background:#374151">${esc(a.head||a.body.slice(0,40))}${a.img?`<img src="${esc(a.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}</i><u>${a.err?"⚠ Failed":esc(a.cta)}</u></button>`;
+const thumb=a=>`<button class="ad" data-i="${ads.indexOf(a)}"><b>${a.media==="video"?"▶":"●"} ${esc(a.brand)}</b><i style="background:#374151">${esc(a.head||a.body.slice(0,40))}${a.img?`<img src="${esc(a.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}</i><u>${a.err?"⚠ Failed":esc(a.cta)}</u></button>`;
 function note(html){document.querySelectorAll(".note").forEach(n=>n.innerHTML=html?`<div class="msg" role="status">${html}</div>`:"");}
 
 
 let recent=[];try{recent=JSON.parse(store("mk_recent"))||[]}catch(e){}
 function drawRecent(){$("recent").innerHTML=recent.map(([n,c,d])=>`<button class="row" data-b="${esc(n)}"><span>${esc(n)}</span><span class="badge ${d?"":"amber"}">${+c} ads · ${d?"Completed":"Incomplete"}</span></button>`).join("")||'<p class="row mut">No searches yet.</p>';}
-function remember(){recent=[[brand,ads.length,done.length===ads.length],...recent.filter(r=>r[0]!==brand)].slice(0,5);store("mk_recent",JSON.stringify(recent));drawRecent();}
+function remember(){recent=[[brand,ads.length,!pending().length&&!failed().length],...recent.filter(r=>r[0]!==brand)].slice(0,5);store("mk_recent",JSON.stringify(recent));drawRecent();}
 function show(dash){$("home").classList.toggle("hide",dash);$("dash").classList.toggle("hide",!dash);scrollTo(0,0);size();}
 function reset(name){run++;ctl?.abort();ctl=new AbortController();brand=name;ads=[];done=[];plan=null;sample=false;aiMs=tokIn=tokOut=t1=0;t0=performance.now();$("q2").value=name;refill();}
 function fail(e){if(e.name==="AbortError")return;state="error";t1=performance.now();note(`${esc(e.message)}`);render();}
@@ -160,7 +163,10 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const pending=()=>ads.filter(a=>!a.ai&&!a.err), failed=()=>ads.filter(a=>a.err);
 function days(a){return a.start&&!isNaN(a.start)?Math.max(0,Math.floor((Date.now()-a.start)/864e5)):null}
 function longevity(a){const d=days(a);return d===null?"No start date":d+"d, "+(d>=60?"likely evergreen":d>=21?"proving":"new test")}
-function sync(){done=ads.filter(a=>a.ai).map(a=>({...a.ai,src:a}));}
+const FOOD=/caf[eé]|coffee|restaurant|restro|bakery|bistro|kitchen|food|pizza|chai/i;
+const isOff=a=>a.ai?.relevant===false&&(a.ai.manual||!(FOOD.test(brand)&&FOOD.test(a.brand)));
+const kept=()=>ads.filter(a=>!isOff(a)), hidden=()=>ads.filter(isOff), judged=()=>ads.filter(a=>a.ai).length;
+function sync(){done=ads.filter(a=>a.ai&&!isOff(a)).map(a=>({...a.ai,src:a}));}
 function persist(){store("mk_last",JSON.stringify({brand,ads,plan}));}
 function update(){sync();persist();refill();render();remember();}
 async function judge(batch,signal,me){
@@ -192,12 +198,20 @@ function brief(){
 }
 function drawStrategy(err){
   const p=plan,n=failed().length;
-  $("strategy").innerHTML=`<div class="st"><div class="st-top"><button class="go back">← Back to Ads</button></div>
+  $("strategy").innerHTML=`<div class="st"><div class="st-top"><button class="go back">← Back to Ads</button> <button class="out dl">⬇ Download</button></div>
   <h1 class="st-h">Winning Ad Strategy</h1><p class="mut">"${esc(brand)}" ke ${done.length} analyzed ads par based${n?` (${n} ads fail hue, woh isme nahi hain)`:""}. Active days sirf ek signal hai, result ki guarantee nahi.</p>
   <h2>Top Winning Patterns</h2><div class="cols">${["hook_type","format","offer_type"].map(k=>`<div class="card"><b>${L[k]}</b>${top3(k).map(([v,c])=>`<p>${esc(v)} <span class="badge">${c}/${done.length}</span></p>`).join("")}</div>`).join("")}</div>
   ${p?`<p>${esc(p.summary)}</p><h2>Aapka Ad Kaise Chale (Action Plan)</h2>${p.plan.slice(0,4).map((s,i)=>`<div class="card"><b>${i+1}. ${esc(s.title)}</b><p class="mut">${esc(s.detail)}</p></div>`).join("")}
   <h2>Ready-to-Use Ad Copy Idea</h2><div class="card" id="copytext"><p><b>Hook:</b> ${esc(p.hook)}</p><p style="white-space:pre-wrap"><b>Caption:</b> ${esc(p.caption)}</p><p><b>CTA:</b> ${esc(p.cta)}</p><p style="color:var(--lime)">${p.keywords.map(esc).join(" · ")}</p></div><button class="out copy">Copy ad</button> <button class="out again">Naya idea banao</button>`
   :err?`<div class="msg">${esc(err)} <button class="out again">Dobara try karo</button></div>`:'<div class="msg" role="status">Strategy ban rahi hai…</div>'}</div>`;
+}
+function download(){
+  const p=plan,out=["MK Studio: Winning Ad Strategy","Search: "+brand,"Ads analyzed: "+done.length,"","TOP PATTERNS",
+    ...["hook_type","format","offer_type"].map(k=>L[k]+": "+top3(k).map(([v,c])=>v+" ("+c+")").join(", "))];
+  if(p)out.push("",p.summary,"","ACTION PLAN",...p.plan.slice(0,4).map((s,i)=>i+1+". "+s.title+": "+s.detail),"","AD COPY IDEA","Hook: "+p.hook,"Caption: "+p.caption,"CTA: "+p.cta,p.keywords.join(" "));
+  out.push("","ADS",...done.map((d,i)=>[i+1+". "+d.src.brand,longevity(d.src),d.hook,d.offer,d.src.url].join(" | ")));
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+out.join("\n")],{type:"text/plain;charset=utf-8"}));a.download="mk-studio-strategy.txt";
+  $("strategy").append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
 }
 async function openStrategy(force){
   const box=$("strategy");if(!box.open)box.showModal();
@@ -219,19 +233,19 @@ function restore(){
 function summary(){
   if(!ads.length){$("summary").innerHTML="";return}
   const freq={};ads.forEach(a=>freq[a.brand]=(freq[a.brand]||0)+1);
-  const top=[...ads].sort((a,b)=>(days(b)??-1)-(days(a)??-1)||freq[b.brand]-freq[a.brand]).slice(0,5);
+  const top=kept().sort((a,b)=>(days(b)??-1)-(days(a)??-1)||freq[b.brand]-freq[a.brand]).slice(0,5);
   const common=k=>{const c={};done.forEach(d=>c[d[k]]=(c[d[k]]||0)+1);return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([n,v])=>`${esc(n)} (${v})`).join(", ")||"Waiting for judgments"};
-  const bad=failed();
-  $("summary").innerHTML=`<div class="sum"><div class="card"><h3>Top / longest-running ads</h3>${top.map(a=>`<button class="row" data-i="${ads.indexOf(a)}"><span>${esc(a.brand)}: ${esc((a.ai?.hook||a.head||a.body).slice(0,60))}</span><span class="badge">${longevity(a)} · ${freq[a.brand]} ads</span></button>`).join("")}</div><div class="card"><h3>Niche takeaways (${done.length} of ${ads.length} judged)</h3>${Object.keys(B).map(k=>`<p style="padding:4px 18px"><span class="mut">${L[k]}:</span> ${common(k)}</p>`).join("")}</div></div>${bad.length?`<div class="msg">${bad.length} failed: ${bad.map(a=>`<button class="out" data-i="${ads.indexOf(a)}">⚠ ${esc(a.brand)}</button>`).join("")}</div>`:""}`;
+  const bad=failed(),off=hidden();
+  $("summary").innerHTML=`<div class="sum"><div class="card"><h3>Top / longest-running ads</h3>${top.map(a=>`<button class="row" data-i="${ads.indexOf(a)}"><span>${esc(a.brand)}: ${esc((a.ai?.hook||a.head||a.body).slice(0,60))}</span><span class="badge">${longevity(a)} · ${freq[a.brand]} ads</span></button>`).join("")}</div><div class="card"><h3>Niche takeaways (${done.length} relevant ads)</h3>${Object.keys(B).map(k=>`<p style="padding:4px 18px"><span class="mut">${L[k]}:</span> ${common(k)}</p>`).join("")}</div></div>${bad.length?`<div class="msg">${bad.length} failed: ${bad.map(a=>`<button class="out" data-i="${ads.indexOf(a)}">⚠ ${esc(a.brand)}</button>`).join("")}</div>`:""}${off.length?`<div class="msg">${off.length} ads analysis se bahar (All Ads mein dikhenge): ${off.map(a=>`<button class="out" data-i="${ads.indexOf(a)}">${esc(a.brand)}</button>`).join("")}</div>`:""}`;
 }
 function refill(){floats.forEach(f=>f.el.remove());floats=pending().slice(0,10).map((a,i)=>{const el=document.createElement("div");el.className="float";el.innerHTML=thumb(a);$("vortex").append(el);return{el,a:i*.63,r:.45+(i%5)*.13};});place(0);}
 function render(){
-  $("left").textContent=ads.length-done.length;$("count").textContent=done.length+" / "+ads.length;
+  $("left").textContent=ads.length-judged();$("count").textContent=judged()+" / "+ads.length;
   $("status").textContent="● "+(sample?"Sample":{idle:"Ready",fetching:"Fetching ads",running:"Analyzing ads",paused:"Paused",error:"Stopped",done:failed().length?failed().length+" failed":"Completed"}[state]);
   $("pause").textContent=state==="running"?"Pause":state==="fetching"?"Stop":state==="done"&&failed().length?"Retry failed":"Resume";$("pause").disabled=(state==="done"&&!failed().length)||(!ads.length&&state!=="fetching");
   $("replay").disabled=sample;
-  $("tabs").innerHTML=Object.keys(B).map(k=>`<button data-t="${k}" class="${k===tab?"on":""}">${L[k]}</button>`).join("");
-  $("grid").innerHTML=B[tab].map(n=>{const m=done.filter(d=>d[tab]===n);return`<div class="bucket"><h3>${n}<span class="n">${m.length}</span></h3><span class="tag">${n}</span><div class="thumbs">${m.map(d=>thumb(d.src)).join("")}<div class="slot"></div></div></div>`}).join("");
+  $("tabs").innerHTML=["all",...Object.keys(B)].map(k=>`<button data-t="${k}" class="${k===tab?"on":""}">${k==="all"?"All Ads":L[k]}</button>`).join("");
+  $("grid").innerHTML=tab==="all"?`<div class="bucket all"><h3>Saare running ads<span class="n">${ads.length}</span></h3><div class="thumbs">${ads.map(thumb).join("")}</div></div>`:B[tab].map(n=>{const m=done.filter(d=>d[tab]===n);return`<div class="bucket"><h3>${n}<span class="n">${m.length}</span></h3><span class="tag">${n}</span><div class="thumbs">${m.map(d=>thumb(d.src)).join("")}<div class="slot"></div></div></div>`}).join("");
   document.querySelector(".viewst").classList.toggle("hide",!done.length||state==="running"||state==="fetching");
   kpis();summary();
 }
@@ -239,16 +253,17 @@ const NAMES=["Ads read","Ad Judgments","Advertisers","Judgments / sec","Elapsed"
 $("kpis").innerHTML=NAMES.map(k=>`<div class="card kpi">${k}<b>–</b></div>`).join("");
 const cells=[...document.querySelectorAll(".kpi b")];
 function kpis(){ /* updates only these six text nodes */
-  const j=done.length*4,sec=Math.floor(((t1||performance.now())-t0)/1000),late=new Date()>=new Date("2027-01-01");
+  const j=judged()*4,sec=Math.floor(((t1||performance.now())-t0)/1000),late=new Date()>=new Date("2027-01-01");
   const usd=(tokIn*.3+tokOut*2.5)/1e6;
-  const v=sample?["–","–","–","–","–","–"]:[ads.length,j,new Set(ads.map(a=>a.brand)).size,aiMs?(j/(aiMs/1000)).toFixed(1):0,String(sec/60|0).padStart(2,"0")+":"+String(sec%60).padStart(2,"0"),"$"+usd.toFixed(4)];
+  const v=sample?["–","–","–","–","–","–"]:[ads.length,j,new Set(kept().map(a=>a.brand)).size,aiMs?(j/(aiMs/1000)).toFixed(1):0,String(sec/60|0).padStart(2,"0")+":"+String(sec%60).padStart(2,"0"),"$"+usd.toFixed(4)];
   v.forEach((x,i)=>{if(cells[i].textContent!==String(x))cells[i].textContent=x});
   cells[5].title="Gemini paid-tier estimate; $0 on the free tier. Excludes Apify credit.";
 }
 setInterval(()=>{if(state==="running"||state==="fetching")kpis()},500);
 
-function detail(a){const t=a.ai,row=(k,v)=>`<dt>${k}</dt><dd>${esc(v||"Not classified yet")}</dd>`;
-  $("modal").innerHTML=`<div class="head"><span class="badge">${esc(a.platform)}</span><button class="x" aria-label="Close">✕</button></div>${thumb(a)}<h3>${esc(a.brand)}</h3><p class="mut" style="white-space:pre-wrap">${esc(a.body)}</p><p style="margin:10px 0">CTA: <b>${esc(a.cta||"None listed")}</b> · ${longevity(a)}</p>${a.url?`<a style="color:var(--lime)" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">View live ad</a>`:""}${a.err?`<p style="color:#f87171">Judgment failed: ${esc(a.err)}</p>${state==="running"?"":'<button class="out retry">Retry failed judgments</button>'}`:""}<dl>${row("Hook",t?.hook)}${row("Hook type",t?.hook_type)}${row("Why it may run",t?.why_it_works)}${row("Format",t?.format)}${row("Offer",t?.offer)}${row("Stage",t?.stage)}</dl>`;$("modal").showModal();}
+let cur;
+function detail(a){cur=a;const t=a.ai,row=(k,v)=>`<dt>${k}</dt><dd>${esc(v||"Not classified yet")}</dd>`;
+  $("modal").innerHTML=`<div class="head"><span class="badge">${esc(a.platform)}</span><button class="x" aria-label="Close">✕</button></div>${thumb(a)}<h3>${esc(a.brand)}</h3><p class="mut" style="white-space:pre-wrap">${esc(a.body)}</p><p style="margin:10px 0">CTA: <b>${esc(a.cta||"None listed")}</b> · ${longevity(a)}</p>${a.url?`<a style="color:var(--lime)" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">View live ad</a>`:""}${a.err?`<p style="color:#f87171">Judgment failed: ${esc(a.err)}</p>${state==="running"?"":'<button class="out retry">Retry failed judgments</button>'}`:""}${t&&state!=="running"?`<p style="margin-top:10px"><button class="out flip">${isOff(a)?"Include in analysis":"Not relevant? Hide"}</button></p>`:""}<dl>${row("Hook",t?.hook)}${row("Hook type",t?.hook_type)}${row("Why it may run",t?.why_it_works)}${row("Format",t?.format)}${row("Offer",t?.offer)}${row("Stage",t?.stage)}</dl>`;$("modal").showModal();}
 let tt;function toast(m){$("toast").textContent=m;$("toast").classList.remove("hide");clearTimeout(tt);tt=setTimeout(()=>$("toast").classList.add("hide"),2500);}
 function readKeys(){keys={a:$("ka").value.trim(),g:$("kg").value.trim()};}
 function lock(){code="";session("");run++;ctl?.abort();state="idle";ads=[];done=[];$("modal").close();$("strategy").close();$("app").classList.add("hide");$("lock").classList.remove("hide");$("code").value="";}
@@ -258,15 +273,19 @@ async function enter(){
   try{await call({action:"auth"});session(code);unlock();}
   catch(e){$("err").textContent=e.message;i.parentElement.classList.remove("shake");void i.offsetWidth;i.parentElement.classList.add("shake");}
 }
+document.querySelectorAll(".max").forEach(x=>x.value=store("mk_max")||"100");
+document.addEventListener("change",e=>{if(!e.target.classList.contains("max"))return;store("mk_max",e.target.value);document.querySelectorAll(".max").forEach(x=>x.value=e.target.value)});
 document.addEventListener("submit",e=>{e.preventDefault();if(e.target.id==="gate")return enter();search(e.target.querySelector("input").value)});
 document.addEventListener("click",e=>{if(e.target.tagName==="DIALOG")return e.target.close();const b=e.target.closest("button");if(!b||b.closest("form"))return;const h=c=>b.classList.contains(c);
   if(h("x"))b.closest("dialog").close();
   else if(h("motion")){calm=!calm;store("mk_calm",calm?"1":"0");motion();}
   else if(h("lock"))lock();
   else if(h("restore"))restore();
+  else if(h("flip")){cur.ai.relevant=isOff(cur);cur.ai.manual=true;plan=null;$("modal").close();update();}
   else if(h("viewst"))openStrategy();
   else if(h("again")){if(!planBusy)openStrategy(true);}
   else if(h("back"))$("strategy").close();
+  else if(h("dl"))download();
   else if(h("copy"))navigator.clipboard.writeText($("copytext").innerText).then(()=>toast("Copied"),()=>toast("Copy nahi hua"));
   else if(h("retry")){$("modal").close();$("pause").click();}
   else if(h("homebtn"))show(false);
