@@ -6,6 +6,7 @@ const B = {
   stage: ["Awareness","Consideration","Conversion","Retention"]
 };
 const PROMPT = `You are an ad analyst for local cafes and restaurants. For each AD (its text, then its image if attached) return one object with the same id.
+relevant: false ONLY when the advertiser is clearly a different kind of business from the SEARCH (for a cafe search: builder, real estate, gym, college). Every cafe, coffee shop, restaurant, bakery or food outlet is true for a cafe search, whatever city or area the ad mentions. For a brand name, that brand's ads are true. If the SEARCH is a link or number, always true. If unsure, true.
 hook: quote the opening line; if there is no usable text, describe the visual hook. Max 2 sentences.
 offer: the discount, combo, freebie, grand opening or dine-in/delivery pitch exactly as advertised, or "None". offer_type: its category.
 why_it_works: 1-2 sentences on why a cafe or restaurant would likely keep running this ad. You have no performance data, so never claim results.
@@ -29,7 +30,7 @@ export default async (req) => {
   const reply = (data, status = 200) => Response.json(data, { status });
   const send = (status, message) => reply({ error: { message } }, status);
   if (req.method !== "POST") return send(405, "Use POST.");
-  const { code, action, q, runId, items, brief } = await req.json().catch(() => ({}));
+  const { code, action, q, runId, items, brief, limit } = await req.json().catch(() => ({}));
   const { ACCESS_CODE, VITE_APIFY_API_TOKEN: apify, VITE_GEMINI_API_KEY: gemini } = process.env;
   if (!ACCESS_CODE) return send(500, "Environment variable missing: configure ACCESS_CODE on your host.");
   if (code !== ACCESS_CODE) return send(401, "Invalid secret code. Please try again.");
@@ -45,7 +46,7 @@ export default async (req) => {
       const run = (await get("actor-runs/" + runId + "?waitForFinish=5")).data;
       if (["READY", "RUNNING", "TIMING-OUT", "ABORTING"].includes(run.status)) return reply({ running: true });
       if (run.status !== "SUCCEEDED") return send(502, "Apify run ended with status " + run.status + ".");
-      return reply(await get("datasets/" + run.defaultDatasetId + "/items"));
+      return reply(await get("datasets/" + run.defaultDatasetId + "/items?limit=200&fields=adArchiveID,adArchiveId,ad_archive_id,pageName,publisherPlatform,publisher_platform,startDate,startDateFormatted,snapshot"));
     } catch (e) {
       return send(502, e.message);
     }
@@ -60,16 +61,16 @@ export default async (req) => {
       : lib + "search_type=keyword_unordered&q=" + encodeURIComponent(words);
     url = "https://api.apify.com/v2/acts/apify~facebook-ads-scraper/runs";
     headers = { Authorization: "Bearer " + apify };
-    body = { startUrls: [{ url: target }], resultsLimit: 30, activeStatus: "active" };
+    body = { startUrls: [{ url: target }], resultsLimit: Math.min(Math.max(Number(limit) || 100, 1), 200), activeStatus: "active" };
   } else if (action === "classify" && Array.isArray(items) && items.length && items.length <= 10) {
     const images = await Promise.all(items.map(x => image(x.image)));
-    const parts = [{ text: PROMPT }];
+    const parts = [{ text: PROMPT }, { text: "SEARCH: " + JSON.stringify(String(q || "").slice(0, 300)) }];
     items.forEach(({ image: _, ...ad }, i) => {
       parts.push({ text: "AD " + JSON.stringify(ad) });
       if (images[i]) parts.push({ inlineData: images[i] });
     });
     const text = { type: "STRING" };
-    const properties = { id: { type: "INTEGER" }, hook: text, offer: text, why_it_works: text,
+    const properties = { id: { type: "INTEGER" }, relevant: { type: "BOOLEAN" }, hook: text, offer: text, why_it_works: text,
       ...Object.fromEntries(Object.entries(B).map(([k, v]) => [k, { type: "STRING", enum: v }])) };
     url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent";
     headers = { "x-goog-api-key": gemini };
